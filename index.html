@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pliego · Cotizador de servicios</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="calculos.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="barra">
+    <div class="ancho">
+      <div class="marca">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="currentColor">
+          <path d="M1 2h32L22 12H1zM1 15h20L10 25H1zM1 28h8l-8 6z"/>
+        </svg>
+        Pliego
+      </div>
+      <span class="estado" id="estado" role="status"></span>
+      <div class="acciones">
+        <button type="button" id="nueva">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Nueva
+        </button>
+        <button type="button" class="primario" id="imprimir">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>
+          </svg>
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ancho">
+    <noscript>Activa JavaScript para calcular y guardar tu cotización.</noscript>
+    <form id="editor" autocomplete="off">
+      <section class="papel panel" aria-labelledby="titulo">
+        <div class="titulo">
+          <h1 id="titulo">Cotización</h1>
+          <label class="numero">N.º
+            <input name="numero" aria-label="Número de cotización" maxlength="24" required>
+          </label>
+        </div>
+
+        <div class="partes">
+          <div>
+            <label for="emisor">Emisor</label>
+            <input id="emisor" name="emisor" placeholder="Tu nombre o empresa" maxlength="90" required>
+            <input name="contactoEmisor" aria-label="Contacto del emisor" placeholder="Correo o teléfono (opcional)" maxlength="100">
+          </div>
+          <div>
+            <label for="cliente">Cliente</label>
+            <input id="cliente" name="cliente" placeholder="Nombre o empresa" maxlength="90" required>
+            <input name="contactoCliente" aria-label="Contacto del cliente" placeholder="Correo o teléfono (opcional)" maxlength="100">
+          </div>
+        </div>
+
+        <section class="servicios" aria-labelledby="subtitulo">
+          <h2 id="subtitulo">Servicios</h2>
+          <div class="columnas cuadricula" aria-hidden="true">
+            <span>Descripción</span><span>Cant.</span><span>Precio unit.</span><span>Importe</span>
+          </div>
+          <div id="filas"></div>
+          <button class="texto" id="agregar" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Agregar servicio
+          </button>
+        </section>
+        <label for="notas">Notas y condiciones</label>
+        <textarea id="notas" name="notas" rows="3" maxlength="1000" placeholder="Plazos de entrega, forma de pago u otras condiciones"></textarea>
+      </section>
+
+      <aside>
+        <section class="resumen" aria-labelledby="titulo-total">
+          <h2 id="titulo-total">Total de la cotización</h2>
+          <div class="monto">
+            <output id="total" aria-labelledby="titulo-total"></output>
+            <span>USD</span>
+          </div>
+          <dl>
+            <div><dt>Subtotal</dt><dd id="subtotal"></dd></div>
+            <div><dt>Descuento</dt><dd id="rebaja"></dd></div>
+            <div><dt>Impuesto</dt><dd id="tributo"></dd></div>
+          </dl>
+        </section>
+        <section class="panel ajustes" aria-labelledby="titulo-ajustes">
+          <h2 id="titulo-ajustes">Ajustes</h2>
+          <div class="porcentajes">
+            <label>Descuento
+              <span><input name="descuento" aria-label="Descuento en porcentaje" data-numerico inputmode="decimal" required maxlength="6"></span>
+            </label>
+            <label>Impuesto
+              <span><input name="impuesto" aria-label="Impuesto en porcentaje" data-numerico inputmode="decimal" required maxlength="6"></span>
+            </label>
+          </div>
+          <label>Fecha de emisión
+            <input name="emision" type="date" required min="0001-01-01" max="9999-12-31">
+          </label>
+          <label>Válida hasta
+            <input name="vence" type="date" required max="9999-12-31">
+          </label>
+        </section>
+        <p class="aviso" id="aviso" role="alert"></p>
+        <button type="button" id="ejemplo" class="texto">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
+          Recuperar ejemplo
+        </button>
+      </aside>
+    </form>
+  </main>
+
+  <template id="plantilla">
+    <div class="fila cuadricula" role="group">
+      <label><span>Descripción</span>
+        <input name="descripcion" placeholder="Describe el servicio" required maxlength="160">
+      </label>
+      <label><span>Cantidad</span>
+        <input name="cantidad" inputmode="decimal" data-numerico required maxlength="8">
+      </label>
+      <label><span>Precio unit.</span>
+        <input name="precio" inputmode="decimal" data-numerico required maxlength="9" placeholder="0,00">
+      </label>
+      <div class="importe"><span>Importe</span><strong></strong></div>
+      <button type="button" class="quitar" title="Eliminar servicio">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>
+        </svg>
+      </button>
+    </div>
+  </template>
+  <article id="documento" aria-label="Cotización para imprimir"></article>
+</body>
+</html>
